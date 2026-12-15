@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sort Café · Who ordered a $2 matcha?</title>
+<meta name="description" content="Try two spreadsheet sorts on a tiny café receipt. Can you keep each drink with the right price?">
+<meta property="og:title" content="Sort Café · Who ordered a $2 matcha?">
+<meta property="og:description" content="Three orders, two ways to sort, and one total that hides a mistake.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://loaitayem.github.io/sort-cafe/">
+<meta property="og:image" content="https://loaitayem.github.io/sort-cafe/preview.png">
+<meta property="og:image:alt" content="A cup of matcha and a price changed from six dollars to two.">
+<meta name="theme-color" content="#163dc7">
+<style>
+:root{--ink:#0e2459;--blue:#153cc9;--cream:#fff8df;--peach:#ffce92;--red:#a82c0d;--green:#076344;--mono:'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--blue);color:var(--cream);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body:before{content:'';display:block;height:32px;background:repeating-conic-gradient(var(--cream) 0 25%,transparent 25% 50%) 0 0/32px 32px}
+main,header,footer{max-width:1110px;width:89%;margin:auto}
+header,footer,.tools,.pair,.line{display:flex;align-items:center;justify-content:space-between;gap:1rem}
+header{padding:26px 0 22px;border-bottom:1px solid #ffffff50}
+.logo{font:bold 30px/1 Georgia;letter-spacing:-1px}
+a{color:inherit;text-underline-offset:5px}
+header a{font-size:15px;font-weight:600}
+header a:before{content:'▶';margin-right:9px;font-size:12px}
+main{display:grid;grid-template-columns:1fr 1fr;grid-template-areas:"headline receipt" "actions receipt";gap:26px 8%;align-content:center;padding:clamp(44px,7vh,88px) 0}
+.intro{grid-area:headline;align-self:end}
+.kicker,th,.chit,.tag,footer{font:700 13px/1.25 var(--mono);text-transform:uppercase;letter-spacing:.09em}
+.kicker{color:var(--peach)}
+h1{font:bold clamp(54px,6vw,82px)/.99 Georgia;letter-spacing:-.055em;margin:20px 0 18px}
+h1 em{font-weight:inherit;color:var(--peach);display:block}
+p{margin:0}.intro p{max-width:40ch;font-size:19px}
+.actions{grid-area:actions}.pair{gap:10px}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;border-radius:10px;padding:0;min-height:44px;font-weight:650}
+.pair button{flex:1;border:2px solid var(--cream);padding:14px 8px;line-height:1.25}
+#rows{color:var(--ink);background:var(--cream)}
+button:enabled:hover,.pair button[aria-pressed=true],#rows:enabled:hover,#rows[aria-pressed=true]{color:var(--ink);background:var(--peach);border-color:var(--peach)}
+button:disabled{opacity:.57;cursor:default}
+:focus-visible{outline:4px solid #ffbf50;outline-offset:5px}
+.tools{justify-content:flex-start;gap:16px;margin:9px 0 14px}
+.tools button{min-width:80px;font-size:15px;padding:6px}
+#feedback{border-left:3px solid var(--peach);padding-left:16px;max-width:44ch;min-height:5.4em}
+#feedback strong{display:block;color:var(--peach);margin-bottom:4px}
+.receipt{grid-area:receipt;align-self:center;background:var(--cream);color:var(--ink);position:relative;padding:34px 35px 40px;box-shadow:10px 14px 0 #0e2d9a;border-radius:5px 5px 0 0}
+.receipt:after{content:'';position:absolute;bottom:-9px;left:0;width:100%;height:10px;background:linear-gradient(135deg,var(--cream) 50%,transparent 51%) 0 0/18px 10px,linear-gradient(225deg,var(--cream) 50%,transparent 51%) 0 0/18px 10px}
+h2{font:italic bold 38px/1 Georgia;margin:0;letter-spacing:-2px}
+.chit{font-size:12px}
+table{border-collapse:collapse;width:100%;margin:24px 0 18px;text-align:left}
+th{font-size:12px;padding-bottom:12px;border-bottom:2px solid}
+tr>*:last-child{text-align:right}
+td{font-weight:650;font-size:19px;padding:22px 0;border-bottom:1px dashed #10235766}
+td:nth-child(2){font-family:Georgia}
+td:last-child,.sum{font:700 24px var(--mono)}
+td svg{width:40px;height:40px;vertical-align:middle;margin-right:10px}
+caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sum{font-size:28px}.sum span:first-child{font-size:19px}
+.tag{display:inline-block;background:#dce5fa;padding:8px 12px;border-radius:5px;letter-spacing:.05em}
+.stamp{display:flex;justify-content:center;margin-top:24px}
+[data-state=bad] .tag{background:#ffd6bd;color:var(--red)}
+[data-state=bad] td:last-child{color:var(--red)}
+[data-state=good] .tag{color:var(--green);background:#d0f1bc}
+footer{border-top:1px solid #ffffff50;padding:19px 0 30px;font-size:11px}
+@media(max-width:855px){
+main,header,footer{width:min(91%,530px)}
+header{padding:15px 0}.logo{font-size:25px}header a{font-size:14px}
+main{grid-template-columns:1fr;grid-template-areas:"headline" "receipt" "actions";gap:23px;padding:22px 0}
+body:before{height:20px;background-size:20px 20px}
+h1{font-size:clamp(37px,9.6vw,55px);margin:10px 0 12px}
+h1 em{display:block} .intro p,body{font-size:16px}
+.receipt{padding:21px 20px;box-shadow:5px 9px 0 #0e2d9a}
+h2{font-size:29px}table{margin:15px 0 9px}th{padding-bottom:7px}td{font-size:16px;padding:9px 0}
+td svg{width:30px;height:30px;margin-right:6px}
+td:last-child,.sum{font-size:21px}.sum span:first-child{font-size:17px}
+.stamp{margin-top:11px}.tag,.chit,th,.kicker{font-size:11px}
+.tools{margin:5px 0}.pair{gap:8px}.pair button{font-size:15px;padding:13px 5px}
+footer{font-size:10px}
+}
+@media(max-width:350px){.receipt{padding:16px 13px}.pair button{font-size:14px}header a{font-size:12px}.logo{font-size:22px}td svg{width:25px;margin-right:3px}}
+</style>
+</head>
+<body>
+<header><span class="logo">Sort Café</span><a href="./lesson.mp4">Watch the short lesson</a></header>
+<main>
+<section class="intro">
+<div class="kicker">Spreadsheet practice &nbsp; / &nbsp; 01</div>
+<h1>Who ordered <em>a $2 matcha?</em></h1>
+<p>I need the cheapest order first. Try sorting just the prices, then try moving whole rows.</p>
+</section>
+<section class="receipt" aria-labelledby="ticket" data-state="initial">
+<div class="line"><h2 id="ticket">Order slip</h2><span class="chit">No. 003</span></div>
+<table><caption>Three café orders</caption><thead><tr><th scope="col">Name</th><th scope="col">Drink</th><th scope="col" id="priceHead">Price</th></tr></thead><tbody></tbody></table>
+<div class="line sum"><span>TOTAL</span><span id="total"></span></div>
+<div class="stamp"><span class="tag" id="stamp"></span></div>
+</section>
+<section aria-label="Sort orders" class="actions">
+<div class="pair"><button id="prices">Sort prices only</button><button id="rows">Sort whole rows</button></div>
+<div class="tools"><button id="undo">↶ Undo</button><button id="reset">Reset</button></div>
+<div role="status" aria-live="polite" aria-atomic="true" id="feedback"></div>
+</section>
+</main>
+<footer><span>Sort Café</span><span>3 sample orders · 43-second film</span></footer>
+<script>
+const $=s=>document.querySelector(s)
+const orders=[['Mia','Matcha',6,'#c9f5b6','#60ad48'],['Sol','Espresso',2,'#ffbd6e','#5d331f'],['Jo','Latte',4,'#ff907d','#cf7945']]
+const notes={
+ initial:['Keep an eye on Mia.','Her matcha costs $6. Where will that price go?'],
+ bad:['All three bills are wrong.','The total is still $12. Undo the price sort to put each drink back with its price.'],
+ good:['Every drink kept its price.','Sol comes first and Mia still owes $6. In a spreadsheet, select the whole table, keep the header at the top and sort by price.']
+}
+function cup(fill,coffee){return '<svg aria-hidden="true" viewBox="0 0 94 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><circle cx="73" cy="37" r="15"/><path fill="'+fill+'" d="M7 19H74Q71 67 40 67Q10 67 7 19Z"/><ellipse cx="40.5" cy="19" rx="33.5" ry="10" fill="'+coffee+'"/><path d="M1 71H88"/></svg>'}
+let state='initial'
+function render(next){
+ const prev=new Map([...$('tbody').rows].map(row=>[row.dataset.name,row.getBoundingClientRect().top]))
+ state=next
+ const sorted=orders.slice().sort((a,b)=>a[2]-b[2])
+ const data=state==='good'?sorted:orders.map((row,i)=>row.map((v,j)=>state==='bad'&&j===2?sorted[i][2]:v))
+ $('tbody').innerHTML=data.map(([name,drink,price,fill,coffee])=>'<tr data-name="'+name+'"><td>'+name+'</td><td>'+cup(fill,coffee)+drink+'</td><td>$'+price+'</td></tr>').join('')
+ $('#total').textContent='$'+data.reduce((s,r)=>s+r[2],0)
+ $('.receipt').dataset.state=state
+ $('#stamp').textContent={initial:'3 original orders',bad:'3 wrong prices',good:'3 prices match'}[state]
+ $('#feedback').innerHTML='<strong>'+notes[state][0]+'</strong>'+notes[state][1]
+ $('#priceHead').setAttribute('aria-sort',state==='initial'?'none':'ascending')
+ $('#prices').setAttribute('aria-pressed',String(state==='bad'))
+ $('#rows').setAttribute('aria-pressed',String(state==='good'))
+ $('#undo').disabled=state==='initial'
+ $('#rows').disabled=state==='bad'
+ $('#prices').disabled=state==='good'
+ if(prev.size&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  for(const row of $('tbody').rows){
+   const dy=prev.get(row.dataset.name)-row.getBoundingClientRect().top
+   if(dy)row.animate([{transform:'translateY('+dy+'px)'},{transform:'translateY(0)'}],{duration:370,easing:'ease-out'})
+   else row.lastChild.animate([{opacity:.12},{opacity:1}],{duration:320})
+  }
+ }
+}
+$('#prices').onclick=()=>render('bad')
+$('#rows').onclick=()=>render('good')
+$('#undo').onclick=$('#reset').onclick=()=>render('initial')
+render('initial')
+</script>
+</body>
+</html>
