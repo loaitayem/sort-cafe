@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Counter Shift · Sort Café</title>
+<meta name="description" content="Check café bills against three menu prices. How many can you get right in 60 seconds?">
+<meta property="og:title" content="Counter Shift · Sort Café">
+<meta property="og:description" content="Check café bills against three menu prices. How many can you get right in 60 seconds?">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://loaitayem.github.io/sort-cafe/shift.html">
+<meta property="og:image" content="https://loaitayem.github.io/sort-cafe/preview.png">
+<meta property="og:image:alt" content="A matcha price changes from six dollars to two.">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#153cc9;color:#fff8df;font:18px/1.4 system-ui,sans-serif}
+body:before{content:'';display:block;height:32px;background:repeating-conic-gradient(#fff8df 0 25%,transparent 25% 50%) 0 0/32px 32px}
+header,main{width:min(92%,980px);margin:auto}
+header,.row,.menu li,.actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+header{padding:20px 0;border-bottom:1px solid #ffffff66;font:bold 28px Georgia}
+a{color:inherit;font:600 15px system-ui;text-underline-offset:4px}
+main{display:grid;grid-template-columns:1fr 1.1fr;gap:8%;align-items:center;padding:clamp(30px,8vh,110px) 0}
+h1,h2,p,ul{margin:0}
+h1{font:bold clamp(60px,7.8vw,92px)/.94 Georgia;letter-spacing:-.055em}
+em{color:#ffce92}
+p{margin:20px 0}
+.menu{list-style:none;padding:0;border-top:1px solid #ffffff66}
+.menu li{border-bottom:1px solid #ffffff66;padding:10px 0;font-weight:650}
+.menu svg{width:52px;color:#0e2459}
+.menu b{margin-left:auto;color:#ffce92;font: bold 24px Georgia}
+article{background:#fff8df;color:#0e2459;position:relative;padding:28px;box-shadow:8px 12px #0e2d9a;border-radius:6px 6px 0 0;text-align:center}
+article:after{content:'';position:absolute;bottom:-9px;left:0;width:100%;height:10px;background:linear-gradient(135deg,#fff8df 50%,transparent 51%) 0 0/18px 10px,linear-gradient(225deg,#fff8df 50%,transparent 51%) 0 0/18px 10px}
+.row,small{font:bold 14px/1.4 Menlo,monospace;text-transform:uppercase;letter-spacing:.06em}
+.row{border-bottom:2px dashed #0e245955;padding-bottom:14px}
+.row b{display:block;font-size:24px}
+#bill{padding:22px 0 12px}
+#art{display:flex;justify-content:center;margin:14px auto}
+#art svg{width:132px}
+#art.trio svg{width:29%}
+#art.trio svg:nth-child(2){transform:translateY(-12%)}
+h2{font:bold 36px/1.15 Georgia;letter-spacing:-.03em}
+#feedback{min-height:48px;font-size:16px;font-weight:650;color:#076344}
+#feedback.error{color:#a82c0d}
+button{font:bold 20px system-ui;color:#fff8df;background:#153cc9;border:2px solid #0e2459;border-radius:12px;box-shadow:0 4px #0e2459;min-height:58px;width:100%;cursor:pointer;touch-action:manipulation}
+button:active{box-shadow:none;transform:translateY(3px)}
+#right{background:#baf0be;color:#0e2459}
+#wrong,#start{background:#ffce92;color:#0e2459}
+:focus-visible{outline:3px solid #fff;box-shadow:0 0 0 7px #d53700}
+#share,textarea{margin-top:16px}
+textarea{width:100%;font:15px system-ui}
+#notice{font-size:15px}
+@media(max-width:740px){
+body:before{height:16px}
+header,main{max-width:460px}
+header{padding:12px 0;font-size:23px}
+main{display:block;padding:18px 0 30px}
+h1{font-size:clamp(34px,10vw,46px);text-align:center}
+p{text-align:center;font-size:16px;margin:10px 0}
+.menu{display:flex;justify-content:space-around;border:0;margin:12px 0 18px}
+.menu li{flex-direction:column;font-size:14px;gap:0;border:0;padding:0}
+.menu b{margin:auto;font-size:19px}
+.menu svg{width:36px}
+article{padding:18px 14px}
+.row{font-size:12px;padding-bottom:8px}
+.row b{font-size:20px}
+#bill{padding:14px 0 8px}
+#art svg{width:96px}
+h2{font-size:29px}
+#feedback{font-size:14px;min-height:42px}
+button{font-size:17px;min-height:52px}
+}
+@media(max-height:680px){
+header{padding:7px 0}
+main{padding-top:10px}
+.menu svg{display:none}
+.menu{margin:8px 0 12px}
+#art{margin:6px auto}
+#art svg{width:74px}
+#bill{padding:8px 0}
+p{font-size:14px;margin:6px 0}
+}
+</style>
+</head>
+<body>
+<header>Sort Café<a href="./index.html">← Back to lesson</a></header>
+<main>
+<section>
+<h1>Counter <em>Shift</em></h1>
+<p>Does the bill match the menu? Choose Right or Wrong. Earn a point for each correct call.</p>
+<ul class="menu" aria-label="Menu prices"></ul>
+</section>
+<article aria-label="Shift ticket">
+<div class="row"><span>Time <b><span id="time">60</span>s</b></span><span>Score <b id="score">0</b></span><span>Best <b id="best">0</b></span></div>
+<div aria-live="polite" aria-atomic="true">
+<div id="bill"><small id="label">Practice round</small><div id="art" class="trio"></div><h2 id="order">Ready to open?</h2></div>
+<div id="feedback">You have 60 seconds.</div>
+</div>
+<button id="start">Start shift →</button>
+<div class="actions" hidden>
+<button id="right">✓ Right</button><button id="wrong">✕ Wrong</button>
+</div>
+<button id="share" hidden>Copy score &amp; link</button>
+<textarea hidden readonly rows="4" aria-label="Score and page link"></textarea>
+<div id="notice" role="status"></div>
+</article>
+</main>
+<script>
+'use strict'
+const orders=[['Mia','Matcha',6,'#c9f5b6','#60ad48'],['Sol','Espresso',2,'#ffbd6e','#5d331f'],['Jo','Latte',4,'#ff907d','#cf7945']]
+function cup(fill,coffee){return '<svg aria-hidden="true" viewBox="0 0 94 80" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><circle cx="73" cy="37" r="15"/><path fill="'+fill+'" d="M7 19H74Q71 67 40 67Q10 67 7 19Z"/><ellipse cx="40.5" cy="19" rx="33.5" ry="10" fill="'+coffee+'"/><path d="M1 71H88"/></svg>'}
+const el=id=>document.getElementById(id)
+const actions=document.querySelector('.actions'), text=document.querySelector('textarea')
+const menu=[orders[0],orders[2],orders[1]]
+const icon=drink=>cup(drink[3],drink[4])
+document.querySelector('.menu').innerHTML=menu.map(d=>'<li>'+icon(d)+d[1]+'<b>$'+d[2]+'</b></li>').join('')
+function displayCups(){
+  el('art').className='trio'
+  el('art').innerHTML=menu.map(icon).join('')
+}
+displayCups()
+const key='sort-cafe-shift-best'
+let best=0, score=0, count, drink, price, deadline, timer, playing=false
+try{best=Number(localStorage.getItem(key))||0}catch{}
+el('best').textContent=best
+function next(){
+  count++
+  if(count<=2){
+    drink=menu[count-1]
+    price=count===1?6:2
+  }else{
+    const options=menu.filter(d=>d!==drink)
+    drink=options[Math.floor(Math.random()*2)]
+    const others=menu.filter(d=>d!==drink)
+    price=Math.random()<.5?drink[2]:others[Math.floor(Math.random()*2)][2]
+  }
+  el('label').textContent='Bill #'+String(count).padStart(2,'0')
+  el('art').className=''
+  el('art').innerHTML=icon(drink)
+  el('order').textContent=drink[1]+' · $'+price
+}
+function tick(){
+  if(!playing)return false
+  const left=Math.max(0,Math.ceil((deadline-performance.now())/1000))
+  el('time').textContent=left
+  if(left)return true
+  playing=false
+  clearInterval(timer)
+  best=Math.max(best,score)
+  try{localStorage.setItem(key,String(best))}catch{}
+  el('best').textContent=best
+  actions.hidden=true
+  el('label').textContent='Shift complete'
+  displayCups()
+  el('order').textContent=score+' of '+(count-1)+' correct'
+  el('feedback').className=''
+  el('feedback').textContent='Best score: '+best
+  el('start').textContent='Play again'
+  el('start').hidden=el('share').hidden=false
+  text.value='I scored '+score+' in 60 seconds on Counter Shift at Sort Café! '+location.href
+  el('start').focus()
+  return false
+}
+el('start').onclick=()=>{
+  if(playing)return
+  playing=true
+  score=count=0
+  el('score').textContent=0
+  el('start').hidden=el('share').hidden=text.hidden=true
+  el('notice').textContent=''
+  el('feedback').textContent='Does the price match?'
+  actions.hidden=false
+  next()
+  deadline=performance.now()+60000
+  tick()
+  timer=setInterval(tick,100)
+  el('right').focus()
+}
+function answer(right){
+  if(!tick())return
+  const correct=right===(price===drink[2])
+  if(correct)el('score').textContent=++score
+  el('feedback').className=correct?'':'error'
+  el('feedback').textContent=(correct?'+1 · ':'Miss · ')+drink[1]+' costs $'+drink[2]+'.'
+  next()
+}
+el('right').onclick=()=>answer(true)
+el('wrong').onclick=()=>answer(false)
+document.addEventListener('keydown',event=>{
+  if(event.repeat&&event.key==='Enter'&&event.target.matches('button'))event.preventDefault()
+})
+el('share').onclick=async()=>{
+  text.hidden=false
+  text.select()
+  try{
+    await navigator.clipboard.writeText(text.value)
+    if(!text.hidden)el('notice').textContent='Copied!'
+  }catch{
+    if(!text.hidden)el('notice').textContent='Select the text and copy it manually.'
+  }
+}
+</script>
+</body>
+</html>
