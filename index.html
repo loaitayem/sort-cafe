@@ -60,7 +60,7 @@ caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(5
 [data-state=bad] .tag{background:#ffd6bd;color:var(--red)}
 [data-state=bad] td:last-child{color:var(--red)}
 [data-state=good] .tag{color:var(--green);background:#d0f1bc}
-footer a{display:inline-flex;align-items:center;min-height:44px;line-height:1.65}footer span{text-align:right}footer{border-top:1px solid #ffffff50;padding:19px 0 30px;font-size:11px}
+footer a{display:inline-flex;align-items:center;min-height:44px;line-height:1.65;text-decoration-thickness:1px}footer .dl{color:var(--peach)}footer{border-top:1px solid #ffffff50;padding:19px 0 30px;font-size:11px}
 @media(max-width:855px){
 main,header,footer{width:min(91%,530px)}
 header{padding:15px 0}.logo{font-size:25px}header a{font-size:14px}
@@ -99,7 +99,7 @@ footer{font-size:10px}
 <div role="status" aria-live="polite" aria-atomic="true" id="feedback"></div>
 </section>
 </main>
-<footer><a href="./shift.html">Play Counter Shift →</a><span>60 seconds · Spot the wrong price</span></footer>
+<footer><a href="./shift.html">Play Counter Shift →</a><a class="dl" href="orders.csv" download="orders.csv">Practice CSV</a></footer>
 <script>
 const $=s=>document.querySelector(s)
 const orders=[['Mia','Matcha',6,'#c9f5b6','#60ad48'],['Sol','Espresso',2,'#ffbd6e','#5d331f'],['Jo','Latte',4,'#ff907d','#cf7945']]
